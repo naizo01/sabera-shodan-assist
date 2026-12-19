@@ -6,8 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'glasses.dart';
 import 'theme.dart';
 
-/// 眼鏡にいま出ている画面を撮るボタン。撮った画像は、その場で見せ、
-/// アプリの書類フォルダに PNG で残す。開発用のファームウェアの眼鏡でだけ撮れる。
+/// 眼鏡の画面を撮るボタン。いまの画面を 1 枚撮ってその場で見せるか、
+/// 表示が変わるたびに自動で撮るかを選ぶ。撮った画像は、アプリの書類フォルダに PNG で残す。
+/// 開発用のファームウェアの眼鏡でだけ撮れる。
 class CaptureButton extends StatelessWidget {
   const CaptureButton({super.key, required this.glasses});
 
@@ -15,14 +16,40 @@ class CaptureButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: '眼鏡の画面を撮る',
-      icon: const Icon(Icons.photo_camera_outlined, color: inkSoft),
-      onPressed:
-          () => showDialog<void>(
-            context: context,
-            builder: (_) => _CaptureDialog(shot: glasses.capture()),
+    return ListenableBuilder(
+      listenable: glasses,
+      builder: (context, _) {
+        final auto = glasses.autoCapture;
+        return PopupMenuButton<bool>(
+          tooltip: '眼鏡の画面を撮る',
+          icon: Icon(
+            auto ? Icons.photo_camera : Icons.photo_camera_outlined,
+            color: auto ? accent : inkSoft,
           ),
+          onSelected: (toggle) {
+            if (toggle) {
+              glasses.setAutoCapture(!auto);
+              return;
+            }
+            showDialog<void>(
+              context: context,
+              builder: (_) => _CaptureDialog(shot: glasses.capture()),
+            );
+          },
+          itemBuilder:
+              (_) => [
+                const PopupMenuItem(value: false, child: Text('いまの画面を撮る')),
+                PopupMenuItem(
+                  value: true,
+                  child: Text(
+                    auto
+                        ? '自動で撮るのをやめる（${glasses.captured} 枚撮れた）'
+                        : '表示が変わるたびに自動で撮る',
+                  ),
+                ),
+              ],
+        );
+      },
     );
   }
 }

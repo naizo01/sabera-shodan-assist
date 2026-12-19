@@ -60,6 +60,18 @@ class Glasses extends ChangeNotifier {
   /// [PlatformException]。眼鏡が点灯していて、表示が止まっているときに撮る。
   Future<String?> capture() => _channel.invokeMethod<String>('screenshot');
 
+  /// 表示が変わるたびに、眼鏡の画面を自動で撮るか。発表の素材を集めるときに使う。
+  /// 撮っている間は次の表示を送らないので、その分だけ眼鏡の表示は遅れる。
+  bool autoCapture = false;
+
+  /// 自動で撮れた枚数。
+  int captured = 0;
+
+  void setAutoCapture(bool on) {
+    autoCapture = on;
+    notifyListeners();
+  }
+
   /// 眼鏡のタップと長押し。
   Stream<GlassesGesture> get gestures => _gestureEvents.stream;
 
@@ -77,9 +89,11 @@ class Glasses extends ChangeNotifier {
 
   Future<void> _send(List<HudText> texts, int? barTemperature) async {
     if (device == null) return;
+    var changed = false;
     final ids = {for (final text in texts) text.id};
     // つながった直後と、文字の数が減るとき（完了の表示に変わるとき）は、全部消して置き直す。
     if (_stale || _shown.keys.any((id) => !ids.contains(id))) {
+      changed = true;
       await _invoke('clearCanvas');
       _shown.clear();
       _shownBar = null;
@@ -88,6 +102,7 @@ class Glasses extends ChangeNotifier {
     for (final text in texts) {
       if (_shown[text.id] == text.text) continue;
       _shown[text.id] = text.text;
+      changed = true;
       // 1 回に送れる文字は 190 バイトほどなので、1 つずつ送る。
       await _invoke('canvasText', {
         'id': text.id,
@@ -100,6 +115,7 @@ class Glasses extends ChangeNotifier {
     }
     if (barTemperature != null && barTemperature != _shownBar) {
       _shownBar = barTemperature;
+      changed = true;
       await _invoke('canvasImage', {
         'id': 0,
         'x': barX,
@@ -108,6 +124,19 @@ class Glasses extends ChangeNotifier {
         'height': barHeight,
         'grayscale': barPixels(barTemperature),
       });
+    }
+    if (autoCapture && changed) await _captureShown();
+  }
+
+  /// いま送った表示を撮る。送った文字が眼鏡に出きるのを、少し待ってから撮る。
+  Future<void> _captureShown() async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    try {
+      if (await capture() == null) return;
+      captured++;
+      notifyListeners();
+    } on PlatformException catch (e) {
+      debugPrint('眼鏡の画面を撮れなかった: ${e.message}');
     }
   }
 
