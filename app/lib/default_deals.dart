@@ -8,7 +8,7 @@ List<DealType> defaultDeals() => [saberaDeal(), contactDeal()];
 /// plan.md の商談。家電量販店でスマート眼鏡を売る。
 DealType saberaDeal() => DealType(
   id: 'sabera',
-  name: 'スマート眼鏡 SABERA の販売',
+  name: 'SABERA 販売',
   description: '家電量販店の売り場で、スマート眼鏡「SABERA」を来店した客に勧める。',
   opening: '「よければ、かけてみませんか」',
   terms: ['SABERA', '度付きレンズ', 'コンタクト', '遠近両用', 'レンタル', '営業日'],

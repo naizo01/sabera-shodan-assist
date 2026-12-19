@@ -107,7 +107,7 @@ void main() {
       expect(sent.headers['x-api-key'], 'test-key');
       expect(body['model'], 'claude-haiku-5-5');
       expect(body['output_config']['format']['type'], 'json_schema');
-      expect(body['system'], contains('スマート眼鏡 SABERA の販売'));
+      expect(body['system'], contains('SABERA 販売'));
       expect(body['messages'][0]['content'], contains('客: 普段は眼鏡です。'));
       expect(summary.fields['視力'], '眼鏡');
     });

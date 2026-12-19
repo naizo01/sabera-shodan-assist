@@ -35,8 +35,11 @@ class Session {
   String customerName = '';
   String summary = '';
 
-  /// 採点の下に出す、直近に点が動いた採点項目。
+  /// 直近に点が動いた採点項目。スマホに出す。
   String evidence = '';
+
+  /// 直近の客の発言で動いた点。動かなければ 0。眼鏡に出す。
+  int moved = 0;
 
   /// 最初の判定が済んだか。済むまでは最初の一言を出す。
   bool started = false;
@@ -83,9 +86,11 @@ class Session {
       answers[field.id] = FieldAnswer(quote, quote);
       filled.add(field);
     }
+    final before = temperature;
     for (final signal in deal.signals) {
       if (verdict.signals.contains(signal.id)) _count(signal, quote);
     }
+    moved = temperature - before;
     _next = verdict.next;
     return filled;
   }

@@ -32,9 +32,12 @@ class HudText {
   final String text;
 }
 
-/// いまの状態から、キャンバスの文字を並べる。上から、客の名前と採点、根拠、
-/// 残りの項目、次の一言。次の一言は、Jev がいちばん確からしいとした候補だけを、
-/// 確からしさを添えて出す。ほかの候補は、文字が増えて読みにくいので、スマホにだけ出す。
+/// いまの状態から、キャンバスの文字を並べる。1 行目に、商談名、採点、動いた点。
+/// その下に、残りの項目、次の一言。動いた点は、直近の客の発言で採点が動いたときだけ、
+/// 採点から間を空けて括弧で出す（「採点 45    (+10)」）。
+/// 残りの項目は、ひと目で分かれるように、1 つずつ括弧で囲み、間を空けて並べる。
+/// 次の一言は、Jev がいちばん確からしいとした候補だけを出す。
+/// 点が動いた理由、確からしさの数字、ほかの候補は、文字が増えて迷うので、スマホにだけ出す。
 /// 完了のあとは、名前、聞けた数と採点、商談のまとめ。まとめは、届いてから足される。
 List<HudText> buildHud(Session session) {
   final name =
@@ -68,18 +71,16 @@ List<HudText> buildHud(Session session) {
   final remaining =
       rest.isEmpty
           ? '残り  なし'
-          : '残り ${rest.length}  ${rest.map((field) => field.label).join('・')}';
+          : '残り　${rest.map((field) => '[${field.label}]').join('　')}';
   final options = session.nextOptions;
-  final top =
-      options.isEmpty
-          ? session.nextLine
-          : '${options.first.percent}% ${options.first.line}';
+  final top = options.isEmpty ? session.nextLine : options.first.line;
+  final moved = session.moved == 0 ? '' : '(${signedPoints(session.moved)})';
   return [
-    HudText(0, 16, 6, 384, 40, clip(name, 14)),
-    HudText(1, 420, 6, 140, 40, '採点 ${session.temperature}'),
-    HudText(2, 16, 66, 544, 36, clip(session.evidence, _lineUnits)),
-    HudText(3, 16, 108, 544, 36, clip(remaining, _lineUnits)),
-    HudText(4, 16, 152, 544, 116, clip('→ $top', _lineUnits * 3)),
+    HudText(0, 16, 6, 290, 40, clip(name, 10)),
+    HudText(1, 316, 6, 120, 40, '採点 ${session.temperature}'),
+    HudText(2, 468, 6, 92, 40, moved),
+    HudText(3, 16, 66, 544, 36, clip(remaining, _lineUnits)),
+    HudText(4, 16, 114, 544, 116, clip('→ $top', _lineUnits * 3)),
   ];
 }
 

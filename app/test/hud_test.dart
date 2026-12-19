@@ -8,19 +8,19 @@ import 'package:sabera_hud/jev.dart';
 import 'package:sabera_hud/session.dart';
 
 void main() {
-  test('始まりは、商談名、採点 0、残りの項目、最初の一言', () {
+  test('始まりは、商談名、採点 0、残りの項目、最初の一言。動いた点は出さない', () {
     final texts = buildHud(Session(saberaDeal())).map((t) => t.text).toList();
 
     expect(texts, [
-      'スマート眼鏡 SABERA の販売',
+      'SABERA 販売',
       '採点 0',
       '',
-      '残り 4  用途・視力・時期・購入意向',
+      '残り　[用途]　[視力]　[時期]　[購入意向]',
       '→ 「よければ、かけてみませんか」',
     ]);
   });
 
-  test('根拠と、いちばん確からしい次の一言を、確からしさを添えて出す', () {
+  test('根拠と、いちばん確からしい次の一言を出す。確からしさの数字は出さない', () {
     final session = Session(saberaDeal())..apply(
       const Verdict(
         fromCustomer: true,
@@ -39,12 +39,38 @@ void main() {
 
     // ほかの候補は、眼鏡には出さない。
     expect(texts, [
-      'スマート眼鏡 SABERA の販売',
+      'SABERA 販売',
       '採点 10',
-      '+10 自分の状況を答えた',
-      '残り 3  用途・時期・購入意向',
-      '→ 82% 度付きレンズは別に作れる、と伝える',
+      '(+10)',
+      '残り　[用途]　[時期]　[購入意向]',
+      '→ 度付きレンズは別に作れる、と伝える',
     ]);
+  });
+
+  test('動いた点は、直近の客の発言で採点が動いたときだけ、括弧で出す', () {
+    String moved(Session session) => buildHud(session)[2].text;
+    final session = Session(saberaDeal())..apply(
+      const Verdict(
+        fromCustomer: true,
+        signals: ['wearing_impression', 'usage_scene'],
+      ),
+      '軽いですね。会議で使いたいです。',
+    );
+    expect(moved(session), '(+25)');
+
+    session.apply(
+      const Verdict(fromCustomer: true, signals: ['hesitation']),
+      'うーん、結構しますね。',
+    );
+    expect(moved(session), '(−10)');
+
+    // 売り手の発言では、そのまま残す。
+    session.apply(const Verdict(fromCustomer: false), '機能はすべて無料です。');
+    expect(moved(session), '(−10)');
+
+    // 客が話しても、採点が動かなければ消す。
+    session.apply(const Verdict(fromCustomer: true), 'そうなんですね。');
+    expect(moved(session), '');
   });
 
   test('項目がすべて聞けたら「残り  なし」', () {
@@ -85,7 +111,7 @@ void main() {
 
     final texts = buildHud(session);
     expect(texts.map((t) => t.text), [
-      'スマート眼鏡 SABERA の販売',
+      'SABERA 販売',
       '完了  聞けた 0 / 4  採点 0',
       '海外の同僚との会議で使いたいと話した。',
       '値段に迷ったが、機能が無料と聞いて今日の購入を決めた。',
