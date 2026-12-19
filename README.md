@@ -34,8 +34,8 @@
 Flutter 3.50、iOS のみ。眼鏡の SDK は、サブモジュールの `sabera-sdk-samples` にある Swift Package を使う。
 
 ```bash
-git clone --recurse-submodules https://github.com/naizo01/sabera-hackathon.git
-cd sabera-hackathon/app
+git clone --recurse-submodules https://github.com/naizo01/shodan-assist.git
+cd shodan-assist/app
 cp keys.example.json keys.json
 flutter run --dart-define-from-file=keys.json
 ```
