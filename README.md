@@ -27,34 +27,104 @@
 
 売り場で SABERA を売る 1 分の台本を、相手役の声で流し、眼鏡の実機で撮った。
 
-| 客の発言 | 眼鏡の表示 | 起きたこと |
-|---|---|---|
-| （始まり） | <img src="screenshots/readme/glasses-start.png" width="400"> | 最初の一言を出す。聞き取る項目は 4 つ |
-| 「あ、軽いですね。海外の同僚との会議で使いたいです。」 | <img src="screenshots/readme/glasses-use.png" width="400"> | 「用途」が聞けて、残りから消える。翻訳の仕様を答えるよう出す |
-| 「普段は眼鏡です。」 | <img src="screenshots/readme/glasses-vision.png" width="400"> | 「視力」が聞けた。眼鏡の客への返しを出す |
-| 「来月の末には、使い始めたいです。」 | <img src="screenshots/readme/glasses-timing.png" width="400"> | 「時期」が聞けた。残る「購入意向」の質問を出す |
-| 「ちなみに、おいくらですか。」 | <img src="screenshots/readme/glasses-price.png" width="400"> | 質問には、型に入れておいた仕様で答える |
-| 「うーん、結構しますね。」 | <img src="screenshots/readme/glasses-hesitation.png" width="400"> | 迷いで採点が下がる。迷いへの返しを出す |
-| 「それなら、今日買います。」 | <img src="screenshots/readme/glasses-decision.png" width="400"> | 項目が 4 つとも聞けた |
-| （つるを長押しして完了） | <img src="screenshots/readme/glasses-summary.png" width="400"> | 商談のまとめを出す |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="screenshots/readme/glasses-start.png" alt="始まりの眼鏡の表示"><br>
+      <b>1. 始まり</b><br>
+      最初の一言を出す。聞き取る項目は 4 つ。
+    </td>
+    <td width="50%" valign="top">
+      <img src="screenshots/readme/glasses-use.png" alt="使う場面を聞けたときの眼鏡の表示"><br>
+      <b>2. 客「あ、軽いですね。海外の同僚との会議で使いたいです。」</b><br>
+      「用途」が聞けて、残りから消える。翻訳の仕様を答えるよう出す。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="screenshots/readme/glasses-vision.png" alt="視力を聞けたときの眼鏡の表示"><br>
+      <b>3. 客「普段は眼鏡です。」</b><br>
+      「視力」が聞けた。眼鏡の客への返しを出す。
+    </td>
+    <td width="50%" valign="top">
+      <img src="screenshots/readme/glasses-timing.png" alt="時期を聞けたときの眼鏡の表示"><br>
+      <b>4. 客「来月の末には、使い始めたいです。」</b><br>
+      「時期」が聞けた。残る「購入意向」の質問を出す。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="screenshots/readme/glasses-price.png" alt="値段を聞かれたときの眼鏡の表示"><br>
+      <b>5. 客「ちなみに、おいくらですか。」</b><br>
+      質問には、型に入れておいた仕様で答える。
+    </td>
+    <td width="50%" valign="top">
+      <img src="screenshots/readme/glasses-hesitation.png" alt="客が迷ったときの眼鏡の表示"><br>
+      <b>6. 客「うーん、結構しますね。」</b><br>
+      迷いで採点が下がる。迷いへの返しを出す。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="screenshots/readme/glasses-decision.png" alt="客が買うと決めたときの眼鏡の表示"><br>
+      <b>7. 客「それなら、今日買います。」</b><br>
+      項目が 4 つとも聞けた。完了を促す。
+    </td>
+    <td width="50%" valign="top">
+      <img src="screenshots/readme/glasses-summary.png" alt="完了のあとの眼鏡の表示"><br>
+      <b>8. つるを長押しして完了</b><br>
+      商談のまとめを出す。
+    </td>
+  </tr>
+</table>
 
 撮った画像はすべて [screenshots/glasses](screenshots/glasses) にある。
 
 ## スマホの画面
 
-| 商談の型を選ぶ | 商談中 | 結果 |
-|---|---|---|
-| <img src="screenshots/01-home.png" width="260"> | <img src="screenshots/02-talk.png" width="260"> | <img src="screenshots/04-result.png" width="260"> |
-| 型を選んで始める。眼鏡のタップでも始まる | 眼鏡と同じ内容に加えて、点が動いた理由、ほかの候補とその確からしさ、聞けた項目を出す | 採点、まとめ、聞けた項目の値、採点の動きを残す |
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="screenshots/readme/phone-home.png" alt="商談の型を選ぶ画面"><br>
+      <b>商談の型を選ぶ</b><br>
+      型を選んで始める。眼鏡のタップでも始まる。
+    </td>
+    <td width="33%" valign="top">
+      <img src="screenshots/readme/phone-talk.png" alt="商談中の画面"><br>
+      <b>商談中</b><br>
+      眼鏡と同じ内容に加えて、点が動いた理由、ほかの候補とその確からしさ、聞けた項目を出す。
+    </td>
+    <td width="33%" valign="top">
+      <img src="screenshots/readme/phone-result.png" alt="結果の画面"><br>
+      <b>結果</b><br>
+      採点、まとめ、聞けた項目の値、採点の動きを残す。
+    </td>
+  </tr>
+</table>
 
 ## 商談の型は、アプリの中で作れる
 
 何を聞き、どんな発言で採点を動かし、何を言うかは、商談の型として登録する。SABERA の販売と、コンタクトレンズの販売の 2 つを、はじめから入れてある。
 
-| 聞き取る項目 | 採点の項目 | 次の一言の候補 |
-|---|---|---|
-| <img src="screenshots/readme/editor-fields.png" width="260"> | <img src="screenshots/readme/editor-signals.png" width="260"> | <img src="screenshots/03-editor.png" width="260"> |
-| 客から聞きたいことと、聞くときの一言 | 採点を動かす発言と、足し引きする点、返す一言 | 項目の質問、採点の返す一言、仕様の答えなどの自由な一言。この中から次の一言が選ばれる |
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="screenshots/readme/editor-fields.png" alt="聞き取る項目を編集する画面"><br>
+      <b>聞き取る項目</b><br>
+      客から聞きたいことと、聞くときの一言。
+    </td>
+    <td width="33%" valign="top">
+      <img src="screenshots/readme/editor-signals.png" alt="採点の項目を編集する画面"><br>
+      <b>採点の項目</b><br>
+      採点を動かす発言と、足し引きする点、返す一言。
+    </td>
+    <td width="33%" valign="top">
+      <img src="screenshots/readme/editor-lines.png" alt="次の一言の候補を編集する画面"><br>
+      <b>次の一言の候補</b><br>
+      項目の質問、採点の返す一言、仕様の答えなどの自由な一言。この中から次の一言が選ばれる。
+    </td>
+  </tr>
+</table>
 
 ## 仕組み
 
