@@ -10,6 +10,7 @@
 import array
 import base64
 import hashlib
+import io
 import json
 import re
 import subprocess
@@ -108,19 +109,38 @@ def synth(key: str, voice: str, text: str) -> tuple[bytes, int]:
             time.sleep(2)
             continue
         rate = re.search(r"rate=(\d+)", part.get("mimeType", ""))
-        return base64.b64decode(part["data"]), int(rate.group(1)) if rate else 24000
+        return unwrap(base64.b64decode(part["data"]), int(rate.group(1)) if rate else 24000)
     raise RuntimeError(f"「{text}」を作れませんでした。{last}")
 
 
+def unwrap(data: bytes, rate: int) -> tuple[bytes, int]:
+    """音が WAV の形で返ってきたら、中の音だけを取り出す。
+
+    そのまま音として読むと、頭のヘッダと末尾の C2PA の情報が雑音になって鳴る。
+    """
+    if data[:4] != b"RIFF":
+        return data, rate
+    with wave.open(io.BytesIO(data), "rb") as audio:
+        return audio.readframes(audio.getnframes()), audio.getframerate()
+
+
 def trim(pcm: bytes, rate: int) -> bytes:
-    """前後の無音を落とす。ボタンを押してすぐ声が出るようにする。"""
+    """前後の無音を落とす。ボタンを押してすぐ声が出るようにする。
+
+    両端は 5 ミリ秒かけて音量を 0 に寄せる。波形の途中で切ると、切り口がプチッと鳴る。
+    """
     samples = array.array("h", pcm)
     loud = [i for i, s in enumerate(samples) if abs(s) > 400]
     if not loud:
         return pcm
     start = max(0, loud[0] - rate // 20)
     end = min(len(samples), loud[-1] + rate // 5)
-    return samples[start:end].tobytes()
+    cut = samples[start:end]
+    fade = min(rate // 200, len(cut) // 2)
+    for i in range(fade):
+        cut[i] = cut[i] * i // fade
+        cut[-1 - i] = cut[-1 - i] * i // fade
+    return cut.tobytes()
 
 
 def mp3_data_uri(path: Path) -> str:
