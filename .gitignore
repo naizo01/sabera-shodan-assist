@@ -13,3 +13,6 @@ app/.flutter-plugins-dependencies
 .idea/
 *.iml
 .DS_Store
+
+# 手元だけのメモ。
+plan.md

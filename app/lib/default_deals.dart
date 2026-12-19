@@ -5,7 +5,7 @@ import 'domain.dart';
 
 List<DealType> defaultDeals() => [saberaDeal(), contactDeal()];
 
-/// plan.md の商談。家電量販店でスマート眼鏡を売る。
+/// 家電量販店でスマート眼鏡を売る商談。
 DealType saberaDeal() => DealType(
   id: 'sabera',
   name: 'SABERA 販売',
@@ -117,7 +117,7 @@ DealType saberaDeal() => DealType(
     ),
   ],
   lines: [
-    // 仕様を聞かれたときの答え。数字は、公式サイトで確かめたものだけ（plan.md の「参考にした情報」）。
+    // 仕様を聞かれたときの答え。数字は、公式サイトで確かめたものだけ。
     LineDef(
       id: 'spec_battery',
       line: '電池は 8〜12 時間もつ、と答える',

@@ -145,7 +145,7 @@ flowchart LR
 - **まとめ**: 文章を書くのは、完了のあとのまとめ（Claude Haiku 5.5）の 1 回だけ。
 - **眼鏡**: SABERA SDK 1.3.1。文字 5 個と、採点のバーの画像 1 枚を送る。上の眼鏡の画像は、SDK の `captureScreenshot` で撮った。
 
-細かい作りは [judging-design.md](judging-design.md)、企画と確かめたことは [plan.md](plan.md) に書いた。
+細かい作りは [judging-design.md](judging-design.md) に書いた。
 
 ## 動かし方
 
