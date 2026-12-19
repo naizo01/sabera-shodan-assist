@@ -73,6 +73,28 @@ void main() {
     ]);
   });
 
+  test('まとめが届いたら、完了の表示の下に、文ごとに分けて足す', () {
+    final session =
+        Session(saberaDeal())
+          ..applySummary(
+            const Summary(
+              text: '海外の同僚との会議で使いたいと話した。値段に迷ったが、機能が無料と聞いて今日の購入を決めた。',
+            ),
+          )
+          ..completed = true;
+
+    final texts = buildHud(session);
+    expect(texts.map((t) => t.text), [
+      'スマート眼鏡 SABERA の販売',
+      '完了  聞けた 0 / 4  採点 0',
+      '海外の同僚との会議で使いたいと話した。',
+      '値段に迷ったが、機能が無料と聞いて今日の購入を決めた。',
+    ]);
+    // 1 文目は 1 行、2 文目は 2 行。重ならないように、上から詰めて置く。
+    expect(texts[2].y + texts[2].height, lessThanOrEqualTo(texts[3].y));
+    expect(texts[3].height, 80);
+  });
+
   test('長い名前や文でも、キャンバスの制限（8 個、1 個 178 バイト、画面の中）に収まる', () {
     final long = 'とても長い文' * 40;
     final deal = DealType(
@@ -101,6 +123,9 @@ void main() {
         )
         ..applySummary(Summary(customerName: long)),
       Session(deal)..completed = true,
+      Session(deal)
+        ..applySummary(Summary(text: '$long。$long。$long。'))
+        ..completed = true,
       for (final deal in defaultDeals()) Session(deal),
     ];
 

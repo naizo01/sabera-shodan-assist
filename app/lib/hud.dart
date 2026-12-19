@@ -18,6 +18,9 @@ const barHeight = 8;
 /// 1 行に入る文字数の目安。全角 1 文字を 1 と数える。
 const _lineUnits = 20.0;
 
+/// 何行かにわたる文字を置くときの、1 行の高さ。
+const _lineHeight = 40;
+
 /// キャンバスに置く文字 1 個。id は 0 から 7、文字は UTF-8 で 178 バイトまで。
 class HudText {
   const HudText(this.id, this.x, this.y, this.width, this.height, this.text);
@@ -32,6 +35,7 @@ class HudText {
 /// いまの状態から、キャンバスの文字を並べる。上から、客の名前と採点、根拠、
 /// 残りの項目、次の一言。次の一言は、Jev がいちばん確からしいとした候補だけを、
 /// 確からしさを添えて出す。ほかの候補は、文字が増えて読みにくいので、スマホにだけ出す。
+/// 完了のあとは、名前、聞けた数と採点、商談のまとめ。まとめは、届いてから足される。
 List<HudText> buildHud(Session session) {
   final name =
       session.customerName.isEmpty
@@ -39,17 +43,26 @@ List<HudText> buildHud(Session session) {
           : '${session.customerName} 様';
   if (session.completed) {
     final total = session.deal.fields.length;
-    return [
-      HudText(0, 16, 120, 544, 40, clip(name, _lineUnits)),
+    final texts = [
+      HudText(0, 16, 6, 544, 40, clip(name, _lineUnits)),
       HudText(
         1,
         16,
-        172,
+        52,
         544,
         40,
         '完了  聞けた ${session.answers.length} / $total  採点 ${session.temperature}',
       ),
     ];
+    // まとめは 2 文。1 つの文字は 178 バイトまでなので、文ごとに分け、上から詰めて置く。
+    var y = 108;
+    for (final (index, sentence) in _sentences(session.summary).indexed) {
+      final text = clip(sentence, _lineUnits * 3);
+      final lines = (_units(text) / _lineUnits).ceil().clamp(1, 3);
+      texts.add(HudText(2 + index, 16, y, 544, lines * _lineHeight, text));
+      y += lines * _lineHeight + 8;
+    }
+    return texts;
   }
   final rest = session.remaining;
   final remaining =
@@ -69,6 +82,20 @@ List<HudText> buildHud(Session session) {
     HudText(4, 16, 152, 544, 116, clip('→ $top', _lineUnits * 3)),
   ];
 }
+
+/// 文を「。」で分ける。3 文目からあとは、2 文目につなげる。
+List<String> _sentences(String text) {
+  final all = [
+    for (final match in RegExp('[^。]+。?').allMatches(text.trim()))
+      match.group(0)!.trim(),
+  ];
+  if (all.length <= 2) return all;
+  return [all.first, all.skip(1).join()];
+}
+
+/// 文字の幅。全角は 1、半角は 0.5 と数える。
+double _units(String text) =>
+    text.runes.fold(0, (sum, rune) => sum + (rune < 0x80 ? 0.5 : 1));
 
 /// 文字を幅 [units] に収める。全角は 1、半角は 0.5 と数え、はみ出す分は「…」にする。
 /// 眼鏡が 1 つの文字で受け取れる 178 バイトも超えないようにする。
