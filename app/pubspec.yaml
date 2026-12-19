@@ -1,0 +1,23 @@
+name: sabera_hud
+description: 商談中の販売員の視界に、温度、残りの項目、次の質問を出す。
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.7.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  material_ui: ^1.1.0
+  record: ^6.0.0
+  web_socket_channel: ^3.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

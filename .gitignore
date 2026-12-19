@@ -1,0 +1,15 @@
+# API キー。リポジトリには入れない。
+.env
+app/keys.json
+
+# 作り直せるもの。
+demo-voice/audio/
+app/.dart_tool/
+app/build/
+app/.flutter-plugins-dependencies
+
+# 手元だけの設定。
+.claude/
+.idea/
+*.iml
+.DS_Store

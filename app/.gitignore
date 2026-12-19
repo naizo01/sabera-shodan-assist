@@ -1,0 +1,5 @@
+# API キー。keys.example.json を写して作る。
+keys.json
+
+.dart_tool/
+build/

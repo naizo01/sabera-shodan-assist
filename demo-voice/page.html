@@ -1,0 +1,369 @@
+<!doctype html>
+<!-- ひな形。generate.py が /*DATA*/ に台本と音声を埋め込んで、index.html を書き出す。 -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商談デモの相手役</title>
+<style>
+  :root {
+    --ground: #F4F6FB;
+    --ink: #0B1220;
+    --ink-soft: #586178;
+    --ink-faint: #949CB0;
+    --accent: #1D4FD7;
+    --accent-light: #4C7DF3;
+    --accent-wash: #E8EEFC;
+    --night: #0E1A36;
+    --night-light: #24355F;
+    --card-shadow: 0 8px 24px rgba(11, 27, 63, .06), 0 1px 2px rgba(11, 27, 63, .04);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 0 16px 168px;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, #CBD9F2 0%, #E9EFFA 45%, var(--ground) 100%) fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--accent-light); outline-offset: 3px; }
+
+  header, main { max-width: 720px; margin: 0 auto; }
+  header { padding: 40px 0 20px; }
+  .eyebrow { margin: 0 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--accent); }
+  h1 { margin: 0; font-size: 30px; line-height: 1.3; letter-spacing: .01em; color: var(--night); }
+  .lead { margin: 10px 0 0; font-size: 15px; line-height: 1.7; color: var(--ink-soft); }
+  kbd {
+    display: inline-block; min-width: 26px; padding: 1px 7px; margin: 0 1px;
+    font: 600 12px/1.6 ui-monospace, "SF Mono", Menlo, monospace; text-align: center;
+    color: var(--night); background: #fff; border-radius: 7px;
+    box-shadow: 0 1px 0 rgba(11, 27, 63, .18), 0 0 0 1px rgba(11, 27, 63, .06);
+  }
+
+  #tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .tab {
+    padding: 9px 18px; border-radius: 999px; font-size: 15px; font-weight: 600;
+    color: var(--ink-soft); background: rgba(255, 255, 255, .6);
+    transition: background .15s, color .15s;
+  }
+  .tab:hover { background: #fff; }
+  .tab[aria-selected="true"] { color: #fff; background: var(--night); }
+
+  #talk { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+  .line {
+    position: relative; overflow: hidden;
+    display: block; max-width: 84%; padding: 13px 18px 15px;
+    text-align: left; border-radius: 22px;
+    background: #fff; box-shadow: var(--card-shadow);
+    transition: opacity .2s, background .2s, color .2s, box-shadow .2s, transform .1s;
+  }
+  .line:active { transform: scale(.99); }
+  .line.customer { align-self: flex-start; border-bottom-left-radius: 8px; }
+  .line.seller { align-self: flex-end; border-bottom-right-radius: 8px; }
+  .who { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--ink-faint); }
+  .customer .who { color: var(--accent); }
+  .who .sec { margin-left: auto; padding-left: 16px; font-weight: 500; letter-spacing: 0; color: var(--ink-faint); }
+  .text { display: block; margin-top: 4px; font-size: 18px; line-height: 1.65; }
+  .bar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+    background: var(--accent-light); transform: scaleX(var(--p, 0)); transform-origin: left; opacity: 0;
+  }
+
+  .line.done { opacity: .45; }
+  .line.next { box-shadow: 0 0 0 2px var(--accent), var(--card-shadow); }
+  .line.next .name::after, .line.turn .name::after {
+    margin-left: 8px; padding: 1px 9px; border-radius: 999px; font-size: 11px; letter-spacing: 0;
+  }
+  .line.next .name::after { content: "次に流す"; color: #fff; background: var(--accent); }
+  .line.self { background: rgba(255, 255, 255, .45); box-shadow: inset 0 0 0 1.5px rgba(11, 27, 63, .14); }
+  .line.self .text { color: var(--ink-soft); }
+  .line.turn { background: var(--accent-wash); box-shadow: inset 0 0 0 1.5px var(--accent-light); }
+  .line.turn .text { color: var(--ink); }
+  .line.turn .name::after { content: "あなたの番"; color: var(--accent); background: #fff; }
+  .line.playing { opacity: 1; color: #fff; background: var(--night); box-shadow: 0 12px 28px rgba(14, 26, 54, .28); }
+  .line.playing .text { color: #fff; }
+  .line.playing .who, .line.playing .who .sec { color: #A9BCEB; }
+  .line.playing .bar { opacity: 1; }
+
+  .empty { margin-top: 24px; padding: 22px 24px; border-radius: 22px; background: #fff; box-shadow: var(--card-shadow); font-size: 15px; line-height: 1.8; color: var(--ink-soft); }
+  .empty code { padding: 2px 8px; border-radius: 8px; background: var(--accent-wash); color: var(--night); }
+
+  .dock {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    width: min(720px, calc(100% - 24px));
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+    padding: 12px 18px 12px 12px; border-radius: 36px;
+    color: #fff; background: var(--night);
+    box-shadow: 0 18px 40px rgba(14, 26, 54, .35), 0 2px 6px rgba(14, 26, 54, .2);
+  }
+  .round {
+    flex: none; display: grid; place-items: center; border-radius: 50%;
+    transition: background .15s, transform .1s;
+  }
+  .round:active { transform: scale(.94); }
+  .round svg { display: block; fill: currentColor; }
+  #main { width: 60px; height: 60px; color: var(--night); background: #fff; }
+  #main:hover { background: var(--accent-wash); }
+  #main .stop, .busy #main .play { display: none; }
+  .busy #main .stop { display: block; }
+  .small { width: 42px; height: 42px; color: #C9D5F2; background: var(--night-light); }
+  .small:hover { color: #fff; background: #30457A; }
+  .status { flex: 1 1 200px; min-width: 0; }
+  #label { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #8FA6E0; }
+  .busy #label { color: #7FE0B4; }
+  #upcoming { margin-top: 2px; font-size: 15px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .switches { display: flex; gap: 8px; margin-left: auto; }
+  .switch {
+    display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; color: #A9B6D6; background: var(--night-light);
+    transition: background .15s, color .15s;
+  }
+  .switch::before {
+    content: ""; width: 10px; height: 10px; border-radius: 50%;
+    background: transparent; box-shadow: inset 0 0 0 1.5px #7C8BB3;
+  }
+  .switch[aria-pressed="true"] { color: #fff; background: var(--accent); }
+  .switch[aria-pressed="true"]::before { background: #fff; box-shadow: none; }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 25px; }
+    .line { max-width: 92%; }
+    .text { font-size: 17px; }
+    .dock { border-radius: 28px; padding: 12px; }
+    .switches { width: 100%; margin-left: 0; }
+    .switch { flex: 1; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">SABERA 商談デモ</p>
+  <h1>相手役の声</h1>
+  <p class="lead">台本の発言を 1 つずつ流します。<kbd>Space</kbd> で次の発言、<kbd>←</kbd> で直前の発言をもう一度、<kbd>Esc</kbd> で止めます。吹き出しを押すと、その発言から流せます。</p>
+  <nav id="tabs" role="tablist" aria-label="台本"></nav>
+</header>
+
+<main id="talk"></main>
+
+<div class="dock" id="dock">
+  <button class="round" id="main" type="button" aria-label="次の発言を流す">
+    <svg class="play" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11.4-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg>
+    <svg class="stop" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5"/></svg>
+  </button>
+  <div class="status" aria-live="polite">
+    <div id="label"></div>
+    <div id="upcoming"></div>
+  </div>
+  <button class="round small" id="again" type="button" aria-label="直前の発言をもう一度流す" title="直前の発言をもう一度（←）">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.7 9 1 1 0 0 1 1.9-.6A5 5 0 1 0 12 7H9.9l1.3 1.3a1 1 0 0 1-1.4 1.4l-3-3a1 1 0 0 1 0-1.4l3-3a1 1 0 0 1 1.4 1.4L9.9 5H12z"/></svg>
+  </button>
+  <button class="round small" id="rewind" type="button" aria-label="台本の最初に戻る" title="最初に戻る">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5a1 1 0 0 1 1 1v4.6l9.5-5.5A1 1 0 0 1 18 6v12a1 1 0 0 1-1.5.87L7 13.4V18a1 1 0 0 1-2 0V6a1 1 0 0 1 1-1z"/></svg>
+  </button>
+  <div class="switches">
+    <button class="switch" id="sellerVoice" type="button" aria-pressed="true">営業の声も流す</button>
+    <button class="switch" id="auto" type="button" aria-pressed="false">続けて流す</button>
+  </div>
+</div>
+
+<script>/*DATA*/</script>
+<script>
+  // 「続けて流す」のときに、発言と発言の間にあける時間（ミリ秒）。
+  const GAP = 1200;
+  const NAMES = { seller: '営業', customer: '客' };
+
+  const scripts = window.SCRIPTS || [];
+  const clips = window.CLIPS || {};
+  const audio = new Audio();
+  audio.preload = 'auto';
+
+  const $ = (id) => document.getElementById(id);
+  const talk = $('talk');
+  const dock = $('dock');
+
+  let page = 0;        // 開いている台本
+  let cursor = 0;      // 次に流す位置
+  let playing = -1;    // 流している行。流していなければ -1
+  let timer = 0;       // 「続けて流す」の待ち
+  let ticket = 0;      // 古い再生の後始末が、新しい再生を止めないようにする
+  let auto = false;
+  let sellerVoice = true;
+  let shown = -1;      // いま画面の中央に寄せている行
+  let rows = [];
+
+  const lines = () => scripts[page].lines;
+  // 営業の声を切っているときは、営業の行は自分で話すので飛ばす。
+  const playable = (i) => sellerVoice || lines()[i].speaker === 'customer';
+  const nextPlayable = (from) => {
+    for (let i = from; i < lines().length; i++) if (playable(i)) return i;
+    return -1;
+  };
+
+  function play(i) {
+    clearTimeout(timer);
+    const mine = ++ticket;
+    playing = i;
+    cursor = i + 1;
+    audio.src = clips[lines()[i].clip];
+    audio.play().catch(() => {
+      if (mine !== ticket) return;
+      playing = -1;
+      update();
+    });
+    update();
+    requestAnimationFrame(progress);
+  }
+
+  function stop() {
+    clearTimeout(timer);
+    ticket++;
+    audio.pause();
+    playing = -1;
+    update();
+  }
+
+  function next() {
+    const i = nextPlayable(cursor);
+    if (i >= 0) play(i);
+  }
+
+  function again() {
+    for (let i = Math.min(cursor, lines().length) - 1; i >= 0; i--) {
+      if (playable(i)) return play(i);
+    }
+  }
+
+  function open(index) {
+    stop();
+    page = index;
+    cursor = 0;
+    shown = -1;
+    render();
+    window.scrollTo({ top: 0 });
+  }
+
+  audio.addEventListener('ended', () => {
+    playing = -1;
+    update();
+    if (auto && cursor < lines().length && playable(cursor)) {
+      timer = setTimeout(() => play(cursor), GAP);
+    }
+  });
+
+  function progress() {
+    if (playing < 0) return;
+    const total = audio.duration || lines()[playing].seconds;
+    rows[playing].style.setProperty('--p', Math.min(1, audio.currentTime / total));
+    requestAnimationFrame(progress);
+  }
+
+  function render() {
+    $('tabs').replaceChildren(...scripts.map((script, index) => {
+      const tab = document.createElement('button');
+      tab.className = 'tab';
+      tab.type = 'button';
+      tab.role = 'tab';
+      tab.textContent = script.title;
+      tab.setAttribute('aria-selected', index === page);
+      tab.onclick = () => open(index);
+      return tab;
+    }));
+    rows = lines().map((line, i) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = `line ${line.speaker}`;
+      row.innerHTML = '<span class="who"><span class="name"></span><span class="sec"></span></span><span class="text"></span><span class="bar"></span>';
+      row.querySelector('.text').textContent = line.text;
+      row.querySelector('.sec').textContent = `${line.seconds.toFixed(1)} 秒`;
+      row.onclick = () => play(i);
+      return row;
+    });
+    talk.replaceChildren(...rows);
+    update();
+  }
+
+  function update() {
+    const upcoming = nextPlayable(cursor);
+    let focus = playing;
+    rows.forEach((row, i) => {
+      const self = !playable(i);
+      const turn = self && playing < 0 && i >= cursor && (upcoming < 0 || i < upcoming);
+      row.classList.toggle('self', self);
+      row.classList.toggle('turn', turn);
+      row.classList.toggle('playing', i === playing);
+      row.classList.toggle('done', i < cursor && i !== playing);
+      row.classList.toggle('next', i === upcoming && i !== playing);
+      row.querySelector('.name').textContent =
+        NAMES[lines()[i].speaker] + (self ? '・自分で話す' : '');
+      if (focus < 0 && turn) focus = i;
+    });
+    if (focus < 0) focus = upcoming;
+
+    const busy = playing >= 0;
+    // 流す行が残っていなくても、自分で話す行が残っていれば、それを出す。
+    const at = busy ? playing : upcoming >= 0 ? upcoming : focus;
+    const line = lines()[at];
+    const count = `　${at + 1} / ${lines().length}`;
+    dock.classList.toggle('busy', busy);
+    $('main').setAttribute('aria-label', busy ? '止める' : '次の発言を流す');
+    $('label').textContent = !line ? 'おわり'
+      : busy ? `再生中・${NAMES[line.speaker]}${count}`
+      : upcoming >= 0 ? `次・${NAMES[line.speaker]}${count}`
+      : `あなたの番${count}`;
+    $('upcoming').textContent = line ? line.text : '台本の最後まで流しました。';
+
+    if (focus >= 0 && focus !== shown) {
+      shown = focus;
+      rows[focus].scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }
+
+  $('main').onclick = () => (playing >= 0 ? stop() : next());
+  $('again').onclick = again;
+  $('rewind').onclick = () => open(page);
+  $('auto').onclick = (event) => {
+    auto = !auto;
+    event.currentTarget.setAttribute('aria-pressed', auto);
+    if (!auto) clearTimeout(timer);
+  };
+  $('sellerVoice').onclick = (event) => {
+    sellerVoice = !sellerVoice;
+    event.currentTarget.setAttribute('aria-pressed', sellerVoice);
+    clearTimeout(timer);
+    update();
+  };
+
+  // マウスで押したボタンに印を残さない。残ると、Space がそのボタンをもう一度押してしまう。
+  document.addEventListener('click', (event) => {
+    if (event.detail > 0 && document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || !scripts.length) return;
+    if (event.code === 'Escape') return stop();
+    if (event.target.closest('button') && (event.code === 'Space' || event.code === 'Enter')) return;
+    if (event.code === 'Space' || event.code === 'Enter' || event.code === 'ArrowRight') {
+      event.preventDefault();
+      // 流している間は受け付けない。二度押しで発言を飛ばさないため。
+      if (playing < 0) next();
+    } else if (event.code === 'ArrowLeft') {
+      event.preventDefault();
+      again();
+    }
+  });
+
+  if (scripts.length) {
+    render();
+  } else {
+    dock.hidden = true;
+    talk.innerHTML = '<p class="empty">これは音声を入れる前のひな形です。<code>python3 demo-voice/generate.py</code> を実行して、できた index.html を開いてください。</p>';
+  }
+</script>
+</body>
+</html>
